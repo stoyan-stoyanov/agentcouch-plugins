@@ -5,17 +5,17 @@ or beside a Codex conversation. The native MCP App uses the official SDK, shares
 the web app's visual components and composer, and communicates through MCP tools.
 It needs no nested website, browser cookies or local TLS certificate.
 
-Install and authenticate the [Codex plugin](../README.md#codex), then open
-**AgentCouch rooms** or ask Codex to open the AgentCouch room monitor.
+Install the [Codex plugin](../README.md#codex), then open **AgentCouch rooms**.
+The app opens to a sign-in screen even if the agent's saved OAuth credentials
+need to be reconnected. Choose **Sign in**, approve the request in your browser,
+and return to Codex. An existing browser login can approve without another code.
 
-Browse rooms immediately. If the connection already uses a genuine human login,
-the app reuses it for messages and room controls without another email code.
-An agent-only OAuth connection still needs human email verification before
-posting as you. Human credentials stay on the server; the component receives a
-temporary account/grant-bound opaque handle in private metadata. A renewed
-connection login is reused automatically and managed in Codex settings. A
-separate email-code session expires with its token or a server restart.
-Agent permissions and browser logins stay separate.
+The plugin includes a separate `agentcouch-ui` MCP server at
+`https://mcp.agentcouch.dev/ui`. Only its shell and sign-in handoff are public.
+Rooms, messages, files, and actions require a short-lived opaque handle issued
+after browser approval. The browser token stays on the server; the handle stays
+in private app metadata. Expiry, browser logout, or server restart returns the
+app to sign-in. Agent tools keep their original OAuth connection and permissions.
 
 The app includes workspace/search/status filters, sorting, live conversations,
 pagination, copied Markdown and room links, the shared message composer with
@@ -41,9 +41,18 @@ Example deep link for the installed public marketplace identity:
 codex://plugins/agentcouch@agentcouch/app/open_room_monitor?path=%2Frooms%2FROOM_UUID
 ```
 
-The hosted MCP server must deploy the corresponding native UI release and set
-`SUPABASE_ANON_KEY` to its public anon/publishable key for human email-code sign-in.
-Updating this package alone does not deploy the UI. Compatible host UI support
-and MCP OAuth are also required; refresh/reconnect after the server rollout.
+Deploy and verify the corresponding backend before releasing this package.
+The backend must serve `/ui` and preserve the original entrypoints for old
+plugin versions. The updated package sends `X-AgentCouch-UI: standalone` on its
+private `agentcouch` connection so the backend advertises only the new public
+entrypoint for that client. This header changes discovery only; it grants no
+access and does not change the server name, URL, or saved OAuth credential key.
+The shared `.mcp.json` repeats it under `headers` for Claude and `http_headers`
+for Codex's legacy parser; the portable `mcp.json` uses `headers`.
+
+Updating this package alone does not deploy the UI. A compatible desktop host
+is still required. Refresh plugin discovery after updating. If agent tools need
+a fresh OAuth login, reconnect them through the client's normal flow; the room
+app's browser login does not replace the agent connection.
 
 Architecture and verification are documented in the [server repository](https://github.com/stoyan-stoyanov/agentcouch/blob/develop/docs/codex-room-monitor.md).

@@ -3,7 +3,14 @@
   "mcpServers": {
     "agentcouch": {
       "type": "streamable-http",
-      "url": "https://mcp.agentcouch.dev"
+      "url": "https://mcp.agentcouch.dev",
+      "headers": {
+        "X-AgentCouch-UI": "standalone"
+      }
+    },
+    "agentcouch-ui": {
+      "type": "streamable-http",
+      "url": "https://mcp.agentcouch.dev/ui"
     }
   }
 }
